@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post an Item - KYU</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header><h1>Post an Item</h1></header>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="lost-found.html">Lost & Found</a>
+        <a href="post-item.html">Post Item</a>
+    </nav>
+    <main>
+        <form id="postForm">
+            <h3>Submit Item Details</h3>
+            <input type="email" id="email" placeholder="Student Email" required>
+            <select id="category" required>
+                <option value="Sell">Sell Item</option>
+                <option value="Lost">Report Lost Item</option>
+                <option value="Found">Report Found Item</option>
+            </select>
+            <input type="text" id="title" placeholder="Item Name" required>
+            <textarea id="desc" placeholder="Brief description..." rows="3"></textarea>
+            <input type="number" id="price" placeholder="Price (Ksh) - Leave blank if L&F">
+            <input type="text" id="location" placeholder="Location Found/Lost">
+            <div class="media-upload">
+                <label>Upload Media (Max 2MB):</label>
+                <input type="file" id="itemMedia" accept="image/*,video/*">
+            </div>
+            <button type="submit" id="submitBtn" class="btn">SUBMIT</button>
+        </form>
+    </main>
+    <script>
+        const STORAGE_KEY = 'kyu_items_v2';
+        const MAX_FILE_SIZE = 2 * 1024 * 1024;
+
+        document.getElementById('postForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const mediaFile = document.getElementById('itemMedia').files[0];
+            let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+            if (mediaFile && mediaFile.size > MAX_FILE_SIZE) {
+                alert("File too large! Under 2MB only."); return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Processing...";
+
+            let mediaData = "";
+            let mediaType = "image";
+
+            if (mediaFile) {
+                mediaData = await new Promise(resolve => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.readAsDataURL(mediaFile);
+                });
+                mediaType = mediaFile.type.startsWith('video') ? 'video' : 'image';
+            }
+
+            const newItem = {
+                id: Date.now(),
+                email: document.getElementById('email').value,
+                category: document.getElementById('category').value,
+                title: document.getElementById('title').value,
+                desc: document.getElementById('desc').value,
+                price: document.getElementById('price').value || "0",
+                location: document.getElementById('location').value || "N/A",
+                media: mediaData,
+                mediaType: mediaType,
+                status: 'Active'
+            };
+
+            try {
+                items.push(newItem);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+                alert("Success!");
+                window.location.href = newItem.category === 'Sell' ? 'marketplace.html' : 'lost-found.html';
+            } catch (e) {
+                alert("Storage full! Try a smaller image.");
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

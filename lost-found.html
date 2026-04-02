@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost and Found - KYU</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header><h1>Lost and Found</h1></header>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="lost-found.html">Lost & Found</a>
+        <a href="post-item.html">Post Item</a>
+    </nav>
+    <main>
+        <h2 style="text-align: center;">Recent Property Reports</h2>
+        <div id="lost-grid" class="grid"></div>
+    </main>
+    <footer>© 2026 Kirinyaga University Exchange Hub. All rights reserved.</footer>
+
+    <script>
+        const STORAGE_KEY = 'kyu_items_v2';
+        let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+        function renderMedia(item) {
+            if (!item.media) return '';
+            if (item.mediaType === 'video') {
+                return `<video src="${item.media}" class="card-media" controls muted loop></video>`;
+            }
+            return `<img src="${item.media}" class="card-media" alt="Item Image">`;
+        }
+
+        function renderLostFound() {
+            const lostGrid = document.getElementById('lost-grid');
+            const reports = items.filter(i => i.category !== 'Sell');
+            
+            lostGrid.innerHTML = reports.length ? reports.map(item => {
+                const isClaimed = item.status === 'Claimed';
+                return `
+                <div class="card ${isClaimed ? 'item-claimed' : ''}">
+                    <div class="card-content">
+                       <h3>${item.title}</h3>
+                        <p><b>Location:</b> ${item.location}</p>
+                        <p>${item.desc}</p>
+                        ${renderMedia(item)}
+                        <button class="btn" style="margin-top:10px;" 
+                            onclick="handleClaimAction()" 
+                            ${isClaimed ?'disabled' : '' }>
+                            ${isClaimed ? 'Item Recovered' : (item.category === 'Lost' ? 'Found this' : 'This is Mine')}
+                        </button>
+                    </div>
+                </div>`;
+            }).join('') : '<p style="text-align:center; width:100%;">No reports currently.</p>';
+        }
+
+
+        function handleClaimAction() {
+            alert("Please visit the university security department to verify ownership and process this item OR summit a found item.");
+        }
+        renderLostFound();
+    </script>
+</body>
+</html>

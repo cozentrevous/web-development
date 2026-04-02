@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Marketplace - KYU</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header><h1>Student Marketplace</h1></header>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="lost-found.html">Lost & Found</a>
+        <a href="post-item.html">Post Item</a>
+    </nav>
+    <main>
+        <div class="section-header" style="text-align: center; margin-bottom: 30px;">
+            <h2>Available Academic Materials</h2>
+            <input type="text" id="searchBar" placeholder="Search for items..." onkeyup="filterItems()" style="width: 80%; max-width: 400px;">
+        </div>
+        <div id="market-grid" class="grid"></div>
+    </main>
+    <footer>© 2026 Kirinyaga University Exchange Hub.</footer>
+
+    <script>
+        const STORAGE_KEY = 'kyu_items_v2';
+        let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+        function renderMarket() {
+            const marketGrid = document.getElementById('market-grid');
+            const sellItems = items.filter(i => i.category === 'Sell');
+            
+            marketGrid.innerHTML = sellItems.length ? sellItems.map(item => `
+                <div class="card">
+                    ${item.media ? (item.mediaType === 'video' ? `<video src="${item.media}" class="card-media" controls></video>` : `<img src="${item.media}" class="card-media">`) :
+                    
+                    '<div class="card-media" style="display:flex;align-items:center;justify-content:center;">No Media</div>'}
+                    <div class="card-content">
+                        <h3>${item.title}</h3>
+                        <p><strong>Ksh ${item.price}</strong></p>
+                        <p>${item.desc}</p>
+                        <button class="btn" onclick="alert('Contact: ${item.email}')">Contact Seller</button>
+                    </div>
+                </div>
+            `).join('') : '<p>No items for sale yet.</p>';
+        }
+
+        function filterItems() {
+            let filter = document.getElementById('searchBar').value.toUpperCase();
+            let cards = document.getElementsByClassName('card');
+            for (let i = 0; i < cards.length; i++) {
+                let title = cards[i].getElementsByTagName("h3")[0];
+                if (title) {
+                    let textValue = title.textContent || title.innerText;
+                    cards[i].style.display = textValue.toUpperCase().indexOf(filter) > -1 ? "" : "none";
+                }
+            }
+        }
+        renderMarket();
+    </script>
+</body>
+</html>
